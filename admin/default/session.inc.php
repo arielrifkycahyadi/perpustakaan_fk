@@ -24,17 +24,23 @@
 use SLiMS\Plugins;
 use SLiMS\Session\Factory as SessionFactory;
 use SLiMS\Session\Driver\Files;
+use SLiMS\Session\Driver\Database;
 
 // be sure that this file not accessed directly
-if (INDEX_AUTH != 1) { 
+if (INDEX_AUTH != 1) {
     die("can not access this file directly");
 }
 
 // Cleanup SQL Injection and Common XSS
 $sanitizer->cleanUp(filter: [false, true, true] /* escape_sql, trim, strip_tag */, exception: ['contentDesc','comment']);
 
+// Use database sessions on serverless (Vercel) or when SESSION_DRIVER=database
+$defaultDriver = (getenv('VERCEL') === '1' || getenv('SESSION_DRIVER') === 'database')
+    ? Database::class
+    : Files::class;
+
 // use session factory to handle session based on default SLiMS or user handler
-SessionFactory::use(config('customSession', Files::class))->start('admin');
+SessionFactory::use(config('customSession', $defaultDriver))->start('admin');
 
 // hooking after session started
 Plugins::run(Plugins::ADMIN_SESSION_AFTER_START);

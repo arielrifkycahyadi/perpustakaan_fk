@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "functions": {
+    "api/index.php": {
+      "runtime": "vercel-php@0.7.4",
+      "maxDuration": 30,
+      "excludeFiles": "{Database perpus/**,backup_logo_lama/**,install/**,upgrade/**,help/**,sample/**,images/cache/**,images/barcodes/**,images/labels/**,.git/**}"
+    },
+    "api/health.php": {
+      "runtime": "vercel-php@0.7.4",
+      "maxDuration": 15
+    }
+  },
+  "routes": [
+    {
+      "src": "/(\\.git|\\.env|config/|Database perpus/|backup_logo_lama/|composer\\.(json|lock)|.*\\.sql$|.*\\.inc\\.php$)",
+      "status": 403,
+      "dest": "/403"
+    },
+    {
+      "src": "/(?:api/)?health\\.php(?:\\?.*)?$",
+      "dest": "/api/health.php"
+    },
+    {
+      "src": "/(.*\\.php)(?:\\?.*)?$",
+      "dest": "/api/index.php?__route=/$1"
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/api/index.php?__route=/$1"
+    }
+  ]
+}

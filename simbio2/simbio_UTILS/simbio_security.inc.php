@@ -62,19 +62,27 @@ class simbio_security
         #@setcookie($str_session_name, '', time()-86400, $str_cookie_path);
         #@setcookie($str_session_name, '', time()-86400, $str_cookie_path, "", FALSE, TRUE);
 
+        $isHttps = (
+            (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ||
+            (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') ||
+            getenv('VERCEL') === '1'
+        );
+
         @setcookie($str_session_name, '', [
             'expires' => time()-86400,
             'path' => $str_cookie_path,
             'domain' => '',
-            'secure' => false,
+            'secure' => $isHttps,
             'httponly' => true,
             'samesite' => 'Lax',
         ]);
     
 
         // destroy all session
-        $_SESSION = null;
-        session_destroy();
+        $_SESSION = [];
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            @session_destroy();
+        }
 
         /**
          * Check request content-type

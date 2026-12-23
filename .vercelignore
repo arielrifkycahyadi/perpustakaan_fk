@@ -1,0 +1,15 @@
+.git
+.github
+Database perpus
+backup_logo_lama
+install
+upgrade
+help
+sample
+images/cache
+images/barcodes
+images/labels
+*.log
+*.sql
+.env
+.env.*

@@ -23,6 +23,7 @@
 
 use SLiMS\Session\Factory as SessionFactory;
 use SLiMS\Session\Driver\Files;
+use SLiMS\Session\Driver\Database;
 
 // be sure that this file not accessed directly
 if (!defined('INDEX_AUTH')) {
@@ -31,5 +32,10 @@ if (!defined('INDEX_AUTH')) {
     die("can not access this file directly");
 }
 
+// Use database sessions on serverless (Vercel) or when SESSION_DRIVER=database
+$defaultDriver = (getenv('VERCEL') === '1' || getenv('SESSION_DRIVER') === 'database')
+    ? Database::class
+    : Files::class;
+
 // use session factory to handle session based on default SLiMS or user handler
-SessionFactory::use(config('customSession', Files::class))->start('memberArea');
+SessionFactory::use(config('customSession', $defaultDriver))->start('memberArea');

@@ -1,0 +1,66 @@
+name: Automated Database Backup
+
+on:
+  schedule:
+    # Runs daily at 19:00 UTC (02:00 WIB / 03:00 WITA)
+    - cron: '0 19 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check required database secrets
+        env:
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          DB_USER: ${{ secrets.DB_USER }}
+        run: |
+          if [ -z "$DB_HOST" ] || [ -z "$DB_NAME" ] || [ -z "$DB_USER" ]; then
+            echo "::error::Missing DB_HOST, DB_NAME, or DB_USER in GitHub Repository Secrets."
+            exit 1
+          fi
+
+      - name: Install MySQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mysql-client gzip
+
+      - name: Dump and compress database
+        env:
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_PORT: ${{ secrets.DB_PORT || '3306' }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          DB_USER: ${{ secrets.DB_USER }}
+          MYSQL_PWD: ${{ secrets.DB_PASSWORD }}
+          DB_SSL: ${{ secrets.DB_SSL || 'false' }}
+        run: |
+          TIMESTAMP=$(date -u +"%Y%m%d_%H%M%S")
+          BACKUP_FILE="perpustakaan_fk_${TIMESTAMP}.sql.gz"
+          SSL_FLAG=""
+          if [ "$DB_SSL" = "true" ]; then
+            SSL_FLAG="--ssl-mode=REQUIRED"
+          fi
+          mysqldump \
+            --host="$DB_HOST" \
+            --port="$DB_PORT" \
+            --user="$DB_USER" \
+            $SSL_FLAG \
+            --single-transaction \
+            --routines \
+            --triggers \
+            --no-tablespaces \
+            "$DB_NAME" | gzip -9 > "$BACKUP_FILE"
+          echo "BACKUP_FILE=$BACKUP_FILE" >> "$GITHUB_ENV"
+          ls -lh "$BACKUP_FILE"
+
+      - name: Upload backup artifact (30-day retention)
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-backup-${{ github.run_id }}
+          path: ${{ env.BACKUP_FILE }}
+          retention-days: 30
+          if-no-files-found: error

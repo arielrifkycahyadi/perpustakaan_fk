@@ -54,6 +54,14 @@ $captcha = Captcha::section('memberarea');
 // check if member already logged in
 $is_member_login = utility::isMemberLogin();
 
+// Prevent browser caching of authenticated member dashboard pages
+if ($is_member_login && !headers_sent()) {
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Cache-Control: post-check=0, pre-check=0', false);
+    header('Pragma: no-cache');
+    header('Expires: Thu, 01 Jan 1970 00:00:00 GMT');
+}
+
 $info = __('Welcome to Member\'s Area where you can view your current loan information and view your membership status.');
 if(isset($_SESSION['info'])){
     $info .= PHP_EOL.'<div class="alert alert-'.$_SESSION['info']['status'].'">'.$_SESSION['info']['data'].'</div>';

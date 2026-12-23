@@ -43,18 +43,48 @@ class DB
         try {
 
             if ($driver === 'mysqli') {
-                self::$instance_mysqli = new \mysqli(...$this->getProfile($driver));
+                $profile = $this->getProfile($driver);
+                $mysqli = mysqli_init();
+                $mysqli->options(MYSQLI_OPT_CONNECT_TIMEOUT, 10);
+                $flags = 0;
+                $node = $this->getActiveNode();
+                if (!empty($node['ssl'])) {
+                    $flags = MYSQLI_CLIENT_SSL;
+                    if (!empty($node['ssl_ca']) && file_exists($node['ssl_ca'])) {
+                        $mysqli->ssl_set(null, null, $node['ssl_ca'], null, null);
+                    }
+                }
+                @$mysqli->real_connect($profile[0], $profile[1], $profile[2], $profile[3], $profile[4], null, $flags);
+                if ($mysqli->connect_errno) {
+                    throw new \RuntimeException('Database connection failed (code ' . $mysqli->connect_errno . ')');
+                }
+                self::$instance_mysqli = $mysqli;
             } else {
-                self::$instance = new PDO(...$this->getProfile($driver));
-                self::$instance->setAttribute(PDO::ATTR_ERRMODE, ENVIRONMENT == 'development' ? PDO::ERRMODE_EXCEPTION : PDO::ERRMODE_SILENT);
+                $profile = $this->getProfile($driver);
+                $pdoOptions = [
+                    PDO::ATTR_TIMEOUT => 10,
+                    PDO::ATTR_ERRMODE => ENVIRONMENT == 'development' ? PDO::ERRMODE_EXCEPTION : PDO::ERRMODE_SILENT,
+                ];
+                $node = $this->getActiveNode();
+                if (!empty($node['ssl']) && defined('PDO::MYSQL_ATTR_SSL_CA') && !empty($node['ssl_ca']) && file_exists($node['ssl_ca'])) {
+                    $pdoOptions[PDO::MYSQL_ATTR_SSL_CA] = $node['ssl_ca'];
+                }
+                self::$instance = new PDO($profile[0], $profile[1], $profile[2], $pdoOptions);
                 self::$instance->query('SET NAMES utf8');
                 self::$instance->query('SET CHARACTER SET utf8');
             }
 
-        } catch(PDOException $error) {
-            echo $error->getMessage();
-        } catch (Exception $error) {
-            echo $error->getMessage();
+        } catch (\Throwable $error) {
+            error_log('SLiMS DB Error: ' . $error->getMessage());
+            if (php_sapi_name() !== 'cli' && !headers_sent()) {
+                http_response_code(503);
+            }
+            if (defined('ENVIRONMENT') && ENVIRONMENT === 'development') {
+                echo $error->getMessage();
+            } else {
+                echo 'Service temporarily unavailable: database connection error.';
+            }
+            exit(1);
         }
     }
 
@@ -134,6 +164,19 @@ class DB
                 ['mysql:host=' . $host . ';port=' . $port . ';dbname=' . $database, $username, $password] 
                 :
                 [$host, $username, $password, $database, $port];
+    }
+
+    /**
+     * Get currently active database node config
+     *
+     * @return array
+     */
+    private function getActiveNode()
+    {
+        $config = $this->getConfig();
+        $defaultProfile = $config['default_profile'];
+        if ($config['proxy']) $defaultProfile = $this->setProxy();
+        return $config['nodes'][$defaultProfile] ?? [];
     }
 
     /**

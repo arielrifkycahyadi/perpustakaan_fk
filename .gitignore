@@ -4,12 +4,9 @@ images/docs/*
 images/labels/*
 images/cache/*
 images/content/*
-images/default/logo.png
-images/default/webicon.*
 files/*
 !files/membercard/*
 repository/*
-config/*
 cache/*
 .DS_Store
 ._.*
@@ -17,16 +14,19 @@ cache/*
 .project
 .idea
 .vscode
+.env
+.env.*
+!.env.example
 sysconfig.local.inc.php
 config/sysconfig.local.inc.php
-sysconfig.inc.php
+config/database.local.php
+config/captcha.php
+config/*.sample.php.local
 slims8_akasia.sublime-project
 slims8_akasia.sublime-workspace
 
 plugins/*
 !plugins/read_counter/
-
-template/*
 
 # Windows image file caches
 Thumbs.db
@@ -49,7 +49,4 @@ $RECYCLE.BIN/
 
 /vendor/
 composer.lock
-config/database.php
-config/captcha.php
-config/env.php
 tarsius

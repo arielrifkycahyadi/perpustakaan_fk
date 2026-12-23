@@ -21,86 +21,71 @@
  */
 
 // be sure that this file not accessed directly
-if (INDEX_AUTH != 1) { 
+if (INDEX_AUTH != 1) {
     die("can not access this file directly");
 }
 
-// check session
-$unauthorized = !isset($_SESSION['uid']) && !isset($_SESSION['uname']) && !isset($_SESSION['realname']);
-if ($unauthorized) {
-    $msg = '<script type="text/javascript">'."\n";
-    $msg .= 'alert(\''.__('You are not authorized to view this section').'\');'."\n";
-    $msg .= 'top.location.href = \''.SWB.'index.php?p=login\';'."\n";
-    $msg .= '</script>'."\n";
-    // unset cookie admin flag
-    #setcookie('admin_logged_in', false, time()-86400, SWB);
-    #setcookie('admin_logged_in', false, time()-86400, SWB, "", FALSE, TRUE);
+// Prevent browser caching of authenticated pages (blocks viewing content via Back button after logout)
+if (!headers_sent()) {
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Cache-Control: post-check=0, pre-check=0', false);
+    header('Pragma: no-cache');
+    header('Expires: Thu, 01 Jan 1970 00:00:00 GMT');
+}
 
-    setcookie('admin_logged_in', FALSE, [
-        'expires' => time()-86400,
+$isHttpsCookie = (
+    (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ||
+    (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') ||
+    getenv('VERCEL') === '1'
+);
+
+$clearAdminFlag = static function () use ($isHttpsCookie): void {
+    setcookie('admin_logged_in', '', [
+        'expires' => time() - 86400,
         'path' => SWB,
         'domain' => '',
-        'secure' => false,
+        'secure' => $isHttpsCookie,
         'httponly' => true,
         'samesite' => 'Lax',
     ]);
+};
 
-
-    simbio_security::destroySessionCookie($msg, COOKIES_NAME, SWB.'admin', true);
+// check session
+$unauthorized = !isset($_SESSION['uid']) || !isset($_SESSION['uname']) || !isset($_SESSION['realname']);
+if ($unauthorized) {
+    $msg = '<script type="text/javascript">'."\n";
+    $msg .= 'alert(\''.__('You are not authorized to view this section').'\');'."\n";
+    $msg .= 'top.location.replace(\''.SWB.'index.php?p=login\');'."\n";
+    $msg .= '</script>'."\n";
+    $clearAdminFlag();
+    simbio_security::destroySessionCookie($msg, COOKIES_NAME, SWB.'admin/', true);
 }
 
-// checking session checksum
-if ($sysconf['load_balanced_env']) {
-    $server_addr = ip();
+// checking session checksum (stable across serverless instances)
+if ($sysconf['load_balanced_env'] || getenv('VERCEL') === '1') {
+    $server_addr = getenv('APP_SECRET') ?: ($_SERVER['HTTP_HOST'] ?? 'slims');
 } else {
-    $server_addr = isset($_SERVER['SERVER_ADDR']) ? $_SERVER['SERVER_ADDR'] : (isset($_SERVER['LOCAL_ADDR']) ? $_SERVER['LOCAL_ADDR'] : gethostbyname($_SERVER['SERVER_NAME']));
+    $server_addr = isset($_SERVER['SERVER_ADDR']) ? $_SERVER['SERVER_ADDR'] : (isset($_SERVER['LOCAL_ADDR']) ? $_SERVER['LOCAL_ADDR'] : gethostbyname($_SERVER['SERVER_NAME'] ?? 'localhost'));
 }
 
-$unauthorized = $_SESSION['checksum'] != md5($server_addr.SB.'admin');
+$unauthorized = !isset($_SESSION['checksum']) || $_SESSION['checksum'] != md5($server_addr.SB.'admin');
 if ($unauthorized) {
     $msg = '<div style="padding: 5px; border: 1px dotted #FF0000; color: #FF0000;">';
     $msg .= __('You are not authorized to view this section');
     $msg .= '</div>'."\n";
-    // unset cookie admin flag
-    #setcookie('admin_logged_in', true, time()-86400, SWB);
-    #setcookie('admin_logged_in', true, time()-86400, SWB, "", FALSE, TRUE);
-
-    setcookie('admin_logged_in', TRUE, [
-        'expires' => time()-86400,
-        'path' => SWB,
-        'domain' => '',
-        'secure' => false,
-        'httponly' => true,
-        'samesite' => 'Lax',
-    ]);
-
-
-    simbio_security::destroySessionCookie($msg, COOKIES_NAME, SWB.'admin', true);
+    $clearAdminFlag();
+    simbio_security::destroySessionCookie($msg, COOKIES_NAME, SWB.'admin/', true);
 }
 
 // check for session timeout
 $curr_timestamp = time();
-$timeout = ($curr_timestamp-$_SESSION['logintime']) >= $sysconf['session_timeout'];
+$timeout = !isset($_SESSION['logintime']) || ($curr_timestamp - $_SESSION['logintime']) >= $sysconf['session_timeout'];
 if ($timeout && !isset($_SESSION['remember_me'])) {
     $msg = '<div style="font-family: Arial, sans-serif; text-align:center; padding: 20px; margin: 20px; border: 2px solid #F00; color: #F00;">';
     $msg .= __('Your Login session has timed out.').' <a target="_top" href="'.SWB.'index.php?p=login" style="text-decoration: underline; color: #000;">'.__('Click here to Login again').'</a>';
     $msg .= '</div>'."\n";
-    // unset cookie admin flag
-    #setcookie('admin_logged_in', true, time()-86400, SWB);
-    #setcookie('admin_logged_in', true, time()-86400, SWB, "", FALSE, TRUE);
-
-    setcookie('admin_logged_in', TRUE, [
-        'expires' => time()-86400,
-        'path' => SWB,
-        'domain' => '',
-        'secure' => false,
-        'httponly' => true,
-        'samesite' => 'Lax',
-    ]);
-
-
-
-    simbio_security::destroySessionCookie($msg, COOKIES_NAME, SWB.'admin', true);
+    $clearAdminFlag();
+    simbio_security::destroySessionCookie($msg, COOKIES_NAME, SWB.'admin/', true);
 } else {
     // renew session logintime
     $_SESSION['logintime'] = time();

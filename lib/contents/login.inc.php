@@ -38,6 +38,18 @@ if ($sysconf['baseurl'] != '') {
     header("Access-Control-Allow-Origin: $_host", FALSE);
 }
 
+if (!headers_sent()) {
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
+    header('Expires: Thu, 01 Jan 1970 00:00:00 GMT');
+}
+
+$isHttpsCookie = (
+    (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ||
+    (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') ||
+    getenv('VERCEL') === '1'
+);
+
 /*
 if (defined('LIGHTWEIGHT_MODE')) {
     header('Location: index.php');
@@ -114,11 +126,11 @@ if (isset($_POST['logMeIn'])) {
             #setcookie('admin_logged_in', true, time()+14400, SWB);
             #setcookie('admin_logged_in', true, time()+14400, SWB, "", FALSE, TRUE);
 
-            setcookie('admin_logged_in', TRUE, [
+            setcookie('admin_logged_in', '1', [
                 'expires' => time() + 14400,
                 'path' => SWB,
                 'domain' => '',
-                'secure' => false,
+                'secure' => $isHttpsCookie,
                 'httponly' => true,
                 'samesite' => 'Lax',
             ]);
