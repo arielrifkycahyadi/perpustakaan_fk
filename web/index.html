@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OPAC — Perpustakaan Fakultas Kedokteran Universitas Tadulako</title>
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="/index.html">
+        <img src="/assets/logo.png" alt="Logo Fakultas Kedokteran" onerror="this.style.display='none'" />
+        <div>
+          <div class="brand-title" id="navLibraryName">Perpustakaan Fakultas Kedokteran</div>
+          <div class="brand-sub" id="navLibrarySub">Universitas Tadulako</div>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a class="btn btn-outline btn-sm" href="/index.html">Katalog OPAC</a>
+        <a class="btn btn-outline btn-sm" href="/status.html">Status Sistem</a>
+        <a class="btn btn-primary btn-sm" id="navAuthBtn" href="/login.html">Masuk Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-inner">
+      <span class="hero-badge">ONLINE PUBLIC ACCESS CATALOG (OPAC)</span>
+      <h1 id="heroTitle">Perpustakaan Fakultas Kedokteran Universitas Tadulako</h1>
+      <p id="heroNotice">Cari koleksi buku kedokteran, referensi klinis, pengarang, ISBN, atau nomor panggil secara cepat dan real-time.</p>
+      <form id="searchForm" class="search-box">
+        <input id="searchInput" type="search" placeholder="Cari judul buku, pengarang, ISBN, atau nomor panggil..." autocomplete="off" />
+        <select id="yearFilter" aria-label="Filter Tahun Terbit">
+          <option value="">Semua Tahun</option>
+        </select>
+        <button class="btn btn-primary" type="submit">Cari Koleksi</button>
+      </form>
+    </div>
+  </section>
+
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Judul Koleksi</div>
+        <div class="stat-value" id="statBiblio">-</div>
+        <div class="stat-sub">Terdaftar di katalog publik</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Eksemplar</div>
+        <div class="stat-value" id="statItems">-</div>
+        <div class="stat-sub">Salinan fisik tercatat</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pengarang</div>
+        <div class="stat-value" id="statAuthors">-</div>
+        <div class="stat-sub">Penulis &amp; editor</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Status Koneksi</div>
+        <div class="stat-value" id="statStatus" style="font-size:1.15rem; padding-top:8px;">Memeriksa...</div>
+        <div class="stat-sub" id="statLatency">Menghubungkan ke Supabase</div>
+      </div>
+    </div>
+
+    <div id="globalAlert" class="hidden" style="margin-top: 20px;"></div>
+
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h2 id="catalogHeading">Koleksi Katalog</h2>
+          <div class="muted" id="catalogMeta">Memuat data buku dari database...</div>
+        </div>
+        <button class="btn btn-outline btn-sm hidden" id="resetFilterBtn" type="button">Reset Pencarian</button>
+      </div>
+      <div id="bookGrid" class="book-grid"></div>
+      <div class="pagination" id="pagination"></div>
+    </section>
+
+    <section class="section" id="newsSection">
+      <div class="section-header">
+        <h2>Informasi &amp; Pengumuman</h2>
+      </div>
+      <div id="newsGrid" class="news-grid"></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Detail Buku</h3>
+        <button class="modal-close" type="button" id="closeModalBtn" aria-label="Tutup">&times;</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div id="footerText">Perpustakaan Fakultas Kedokteran Universitas Tadulako</div>
+      <div>
+        <a href="/status.html">Cek Kesehatan Sistem</a>
+        &nbsp;&middot;&nbsp;
+        <a href="/login.html">Portal Admin</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/config.js"></script>
+  <script src="/opac.js"></script>
+</body>
+</html>

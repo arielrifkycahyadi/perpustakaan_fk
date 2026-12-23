@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>Dashboard Admin — Perpustakaan Fakultas Kedokteran Untad</title>
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="hidden" id="protectedBody">
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="/dashboard.html">
+        <img src="/assets/logo.png" alt="Logo Fakultas Kedokteran" onerror="this.style.display='none'" />
+        <div>
+          <div class="brand-title">Dashboard Admin Perpustakaan</div>
+          <div class="brand-sub" id="userBadge">Memverifikasi sesi...</div>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a class="btn btn-outline btn-sm" href="/index.html">Lihat OPAC</a>
+        <a class="btn btn-outline btn-sm" href="/status.html">Status DB</a>
+        <button class="btn btn-danger btn-sm" id="logoutBtn" type="button">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container section">
+    <div id="dashAlert" class="hidden" role="alert"></div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" type="button" data-tab="overview">Ringkasan</button>
+      <button class="tab-btn" type="button" data-tab="biblio">Katalog Buku</button>
+      <button class="tab-btn" type="button" data-tab="items">Eksemplar</button>
+      <button class="tab-btn" type="button" data-tab="members">Anggota</button>
+      <button class="tab-btn" type="button" data-tab="loans">Peminjaman</button>
+      <button class="tab-btn" type="button" data-tab="settings">Pengaturan</button>
+    </div>
+
+    <!-- OVERVIEW -->
+    <section class="tab-panel active" id="tab-overview">
+      <div class="stats-grid" style="margin-top:0; margin-bottom:20px;">
+        <div class="stat-card">
+          <div class="stat-label">Judul Buku</div>
+          <div class="stat-value" id="dStatBiblio">-</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Eksemplar</div>
+          <div class="stat-value" id="dStatItems">-</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Anggota Terdaftar</div>
+          <div class="stat-value" id="dStatMembers">-</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Pinjaman Aktif</div>
+          <div class="stat-value" id="dStatLoans">-</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <h2 style="margin:0; font-size:1.1rem;">Status Kesehatan Database Supabase</h2>
+          <button class="btn btn-outline btn-sm" id="refreshHealthBtn" type="button">Uji Ulang Koneksi</button>
+        </div>
+        <div id="healthSummary" class="muted">Memeriksa respons database...</div>
+      </div>
+    </section>
+
+    <!-- BIBLIO -->
+    <section class="tab-panel" id="tab-biblio">
+      <div class="card">
+        <div class="toolbar">
+          <input class="form-control" style="max-width:340px;" id="biblioSearch" type="search" placeholder="Cari judul, pengarang, ISBN..." />
+          <button class="btn btn-primary btn-sm" id="addBiblioBtn" type="button">+ Tambah Buku</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Judul</th><th>Pengarang</th><th>Tahun</th><th>No. Panggil</th><th>Aksi</th></tr>
+            </thead>
+            <tbody id="biblioTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ITEMS -->
+    <section class="tab-panel" id="tab-items">
+      <div class="card">
+        <div class="toolbar">
+          <input class="form-control" style="max-width:340px;" id="itemSearch" type="search" placeholder="Cari kode eksemplar..." />
+          <button class="btn btn-primary btn-sm" id="addItemBtn" type="button">+ Tambah Eksemplar</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Kode</th><th>Judul Buku</th><th>No. Panggil</th><th>Lokasi</th><th>Aksi</th></tr>
+            </thead>
+            <tbody id="itemTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- MEMBERS -->
+    <section class="tab-panel" id="tab-members">
+      <div class="card">
+        <div class="toolbar">
+          <h2 style="margin:0; font-size:1.1rem;">Daftar Anggota Perpustakaan</h2>
+          <button class="btn btn-primary btn-sm" id="addMemberBtn" type="button">+ Tambah Anggota</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID Anggota</th><th>Nama</th><th>Email</th><th>Telepon</th><th>Berlaku s/d</th><th>Aksi</th></tr>
+            </thead>
+            <tbody id="memberTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOANS -->
+    <section class="tab-panel" id="tab-loans">
+      <div class="card">
+        <div class="toolbar">
+          <h2 style="margin:0; font-size:1.1rem;">Sirkulasi Peminjaman</h2>
+          <button class="btn btn-primary btn-sm" id="addLoanBtn" type="button">+ Catat Peminjaman</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Kode Eksemplar</th><th>ID Anggota</th><th>Tgl Pinjam</th><th>Jatuh Tempo</th><th>Status</th><th>Aksi</th></tr>
+            </thead>
+            <tbody id="loanTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="tab-panel" id="tab-settings">
+      <div class="card">
+        <h2 style="margin:0 0 14px; font-size:1.1rem;">Pengaturan Perpustakaan</h2>
+        <form id="settingsForm">
+          <div class="form-group">
+            <label for="setLibraryName">Nama Perpustakaan</label>
+            <input class="form-control" id="setLibraryName" type="text" required />
+          </div>
+          <div class="form-group">
+            <label for="setLibrarySub">Subjudul</label>
+            <input class="form-control" id="setLibrarySub" type="text" />
+          </div>
+          <div class="form-group">
+            <label for="setOpacNotice">Pesan Sambutan OPAC</label>
+            <textarea class="form-control" id="setOpacNotice" rows="3"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="setFooter">Teks Footer</label>
+            <input class="form-control" id="setFooter" type="text" />
+          </div>
+          <button class="btn btn-primary" type="submit">Simpan Pengaturan</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Generic Form Modal -->
+  <div class="modal-backdrop" id="formModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="formModalTitle">Form</h3>
+        <button class="modal-close" type="button" id="closeFormModal">&times;</button>
+      </div>
+      <div id="formModalBody"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/config.js"></script>
+  <script src="/dashboard.js"></script>
+</body>
+</html>

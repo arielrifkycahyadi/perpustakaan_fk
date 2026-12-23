@@ -1,36 +1,24 @@
 {
   "version": 2,
-  "functions": {
-    "api/index.php": {
-      "runtime": "vercel-php@0.7.4",
-      "maxDuration": 30,
-      "excludeFiles": "{Database perpus/**,backup_logo_lama/**,install/**,upgrade/**,help/**,sample/**,images/cache/**,images/barcodes/**,images/labels/**,.git/**}"
-    },
-    "api/health.php": {
-      "runtime": "vercel-php@0.7.4",
-      "maxDuration": 15
-    }
-  },
-  "routes": [
+  "framework": null,
+  "outputDirectory": "web",
+  "cleanUrls": false,
+  "headers": [
     {
-      "src": "/(\\.git|\\.env|config/|Database perpus/|backup_logo_lama/|composer\\.(json|lock)|.*\\.sql$|.*\\.inc\\.php$)",
-      "status": 403,
-      "dest": "/403"
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
     },
     {
-      "src": "/(?:api/)?health\\.php(?:\\?.*)?$",
-      "dest": "/api/health.php"
-    },
-    {
-      "src": "/(.*\\.php)(?:\\?.*)?$",
-      "dest": "/api/index.php?__route=/$1"
-    },
-    {
-      "handle": "filesystem"
-    },
-    {
-      "src": "/(.*)",
-      "dest": "/api/index.php?__route=/$1"
+      "source": "/(dashboard|login|status)\\.html",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store, no-cache, must-revalidate, max-age=0" },
+        { "key": "Pragma", "value": "no-cache" },
+        { "key": "Expires", "value": "0" }
+      ]
     }
   ]
 }

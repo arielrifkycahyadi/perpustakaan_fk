@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>Masuk Admin — Perpustakaan Fakultas Kedokteran Untad</title>
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="/index.html">
+        <img src="/assets/logo.png" alt="Logo Fakultas Kedokteran" onerror="this.style.display='none'" />
+        <div>
+          <div class="brand-title">Perpustakaan Fakultas Kedokteran</div>
+          <div class="brand-sub">Universitas Tadulako</div>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a class="btn btn-outline btn-sm" href="/index.html">&larr; Kembali ke OPAC</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-header">
+        <img src="/assets/logo.png" alt="Logo FK" onerror="this.style.display='none'" />
+        <h1>Portal Admin Perpustakaan</h1>
+        <p class="muted" style="margin:6px 0 0;">Masuk menggunakan akun Supabase Auth yang telah terdaftar.</p>
+      </div>
+
+      <div id="loginAlert" class="hidden" role="alert"></div>
+
+      <form id="loginForm" novalidate>
+        <div class="form-group">
+          <label for="emailInput">Email</label>
+          <input class="form-control" type="email" id="emailInput" placeholder="admin@fkuntad.ac.id" autocomplete="email" required />
+        </div>
+        <div class="form-group">
+          <label for="passwordInput">Password</label>
+          <input class="form-control" type="password" id="passwordInput" placeholder="Masukkan password" autocomplete="current-password" required />
+        </div>
+        <button class="btn btn-primary" style="width:100%; margin-top:6px;" type="submit" id="loginBtn">Masuk ke Dashboard</button>
+      </form>
+
+      <div style="margin-top:18px; text-align:center;" class="muted">
+        <a href="/status.html">Cek Status Koneksi Database</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/config.js"></script>
+  <script src="/login.js"></script>
+</body>
+</html>

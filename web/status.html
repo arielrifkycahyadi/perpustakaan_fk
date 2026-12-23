@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0" />
+  <title>Status Sistem — Perpustakaan Fakultas Kedokteran Untad</title>
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="/index.html">
+        <img src="/assets/logo.png" alt="Logo Fakultas Kedokteran" onerror="this.style.display='none'" />
+        <div>
+          <div class="brand-title">Status Koneksi &amp; Database</div>
+          <div class="brand-sub">Monitoring Real-Time Supabase</div>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a class="btn btn-outline btn-sm" href="/index.html">&larr; Kembali ke OPAC</a>
+        <a class="btn btn-primary btn-sm" href="/login.html">Masuk Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container section">
+    <div class="card">
+      <div class="toolbar">
+        <div>
+          <h1 style="margin:0; font-size:1.3rem;">Pemeriksaan Kesehatan Sistem</h1>
+          <div class="muted">Project: https://cpmsluigfgaxglauulqc.supabase.co</div>
+        </div>
+        <button class="btn btn-primary btn-sm" id="runCheckBtn" type="button">Jalankan Pemeriksaan</button>
+      </div>
+      <div id="statusResult" class="muted">Menjalankan pengecekan awal...</div>
+      <pre id="rawJson" style="margin-top:16px; background:#0f1f1c; color:#d8f3ec; padding:16px; border-radius:10px; overflow:auto; font-size:0.84rem;"></pre>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/config.js"></script>
+  <script>
+    async function runCheck() {
+      const resultEl = document.getElementById('statusResult');
+      const rawEl = document.getElementById('rawJson');
+      resultEl.innerHTML = '<div class="alert alert-info">Memeriksa koneksi ke Supabase...</div>';
+
+      const report = {
+        checked_at: new Date().toISOString(),
+        supabase_url: window.APP_CONFIG.SUPABASE_URL,
+        key_configured: Boolean(window.APP_CONFIG.SUPABASE_PUBLISHABLE_KEY),
+        latency_ms: null,
+        connected: false,
+        stats: null,
+        error: null,
+      };
+
+      const t0 = performance.now();
+      try {
+        const sb = window.createSupabaseClient();
+        const { data, error } = await sb.rpc('get_library_stats');
+        report.latency_ms = Math.round(performance.now() - t0);
+        if (error) throw error;
+        report.connected = true;
+        report.stats = data;
+        resultEl.innerHTML = `<div class="alert alert-success"><strong>OK — Terhubung ke Supabase!</strong> Latensi: <strong>${report.latency_ms} ms</strong> &middot; Judul buku: <strong>${data.total_biblio}</strong> &middot; Eksemplar: <strong>${data.total_items}</strong></div>`;
+      } catch (err) {
+        report.latency_ms = Math.round(performance.now() - t0);
+        report.error = err.message || String(err);
+        resultEl.innerHTML = `<div class="alert alert-danger"><strong>Gagal terhubung / Skema belum dijalankan:</strong> ${window.escapeHtml(report.error)}</div>`;
+      }
+      rawEl.textContent = JSON.stringify(report, null, 2);
+    }
+
+    document.getElementById('runCheckBtn').addEventListener('click', runCheck);
+    document.addEventListener('DOMContentLoaded', runCheck);
+  </script>
+</body>
+</html>
