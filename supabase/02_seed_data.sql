@@ -2648,11 +2648,11 @@ INSERT INTO public.content (content_id, content_title, content_desc, content_pat
 <p>Pengembangan Senayan awalnya diinisiasi oleh pengelola Perpustakaan Depdiknas. Tetapi sekarang komunitas pengembang Senayan (Senayan Developer Community) yang lebih banyak mengambil peran dalam mengembangkan Senayan. Beberapa hal dibawah ini merupakan kultur yang dibangun dalam mengembangkan Senayan:<br />1.&nbsp;&nbsp;&nbsp; Meritokrasi. Siapa saja bisa berkontribusi. Mereka yang banyak memberikan kontribusi, akan mendapatkan privilege lebih dibandingkan yang lain.<br />2.&nbsp;&nbsp;&nbsp; Minimal punya concern terhadap pengembangan perpustakaan. Contoh lain: berlatar belakang pendidikan ilmu perpustakaan dan informasi, bekerja di perpustakaan, mengelola perpustakaan, dan lain-lain. Diharapkan dengan kondisi ini, sense of librarianship melekat di tiap developer/pengguna Senayan. Sejauh ini, semua developer senayan merupakan pustakawan atau berlatarbelakang pendidikan kepustakawanan (Information and Librarianship).<br />3.&nbsp;&nbsp;&nbsp; Release early, release often, and listen to your customer. Release early artinya setiap perbaikan dan penambahan fitur, secepat mungkin dirilis ke publik. Diharapkan bugs yang ada, bisa cepat ditemukan oleh komunitas, dilaporkan ke developer, untuk kemudian dirilis perbaikannya. Release often, artinya sesering mungkin memberikan update perbaikan bugs dan penambahan fitur. Ini &ldquo;memaksa&rdquo; developer Senayan untuk terus kreatif menambahkan fitur Senayan. Release often juga membuat pengguna berkeyakinan bahwa Senayan punya sustainability yang baik dan terus aktif dikembangkan. Selain itu, release often juga mempunyai dampak pemasaran. Pengguna dan calon pengguna, selalu diingatkan tentang keberadaan Senayan. Tentunya dengan cara yang elegan, yaitu rilis-rilis Senayan. Sejak dirilis ke publi pertama kali November 2007 sampai Juli 2009 (kurang lebih 20 bulan) telah dirilis 18 rilis resmi Senayan. Listen to your customer. Developer Senayan selalu berusaha mengakomodasi kebutuhan pengguna baik yang masuk melalui report di mailing list, ataupun melalui bugs tracking system. Tentu tidak semua masukan diakomodasi, harus disesuaikan dengan desain dan roadmap pengembangan Senayan.<br />4.&nbsp;&nbsp;&nbsp; Dokumentasi. Developer Senayan meyakini pentingnya dokumentasi yang baik dalam mensukseskan implementasi Senayan dibanyak tempat. Karena itu pengembang Senayan mempunyai tim khusus yang bertanggungjawab yang mengembangkan dokumentasi Senayan agar terus uo-to-date mengikuti rilis terbaru.<br />5.&nbsp;&nbsp;&nbsp; Agar ada percepatan dalam pengembangan dan untuk mengakrabkan antar pengembang Senayan, minimal setahun sekali diadakan Senayan Developers Day yang mengumpulkan para developer Senayan dari berbagai kota, dan melakukan coding bersama-sama.</p>', ' opensource', 0, 0, NULL, '2010-08-29 04:05:16', '2010-08-29 04:34:04') ON CONFLICT (content_id) DO NOTHING;
 
 INSERT INTO public.setting (setting_key, setting_value, is_public) VALUES
-  ('library_name', 'Perpustakaan Fakultas Kedokteran Universitas Tadulako', TRUE),
+  ('library_name', 'Perpustakaan Fakultas Kedokteran Universitas Muhammadiyah Palu', TRUE),
   ('library_subname', 'Katalog Digital & Sistem Informasi Perpustakaan (OPAC)', TRUE),
-  ('page_footer', 'Perpustakaan Fakultas Kedokteran Universitas Tadulako — Didukung oleh Vercel & Supabase', TRUE),
-  ('opac_notice', 'Selamat datang di katalog digital Perpustakaan Fakultas Kedokteran Universitas Tadulako.', TRUE)
-ON CONFLICT (setting_key) DO NOTHING;
+  ('page_footer', 'Perpustakaan Fakultas Kedokteran Universitas Muhammadiyah Palu — Didukung oleh Vercel & Supabase', TRUE),
+  ('opac_notice', 'Selamat datang di katalog digital Perpustakaan Fakultas Kedokteran Universitas Muhammadiyah Palu.', TRUE)
+ON CONFLICT (setting_key) DO UPDATE SET setting_value = EXCLUDED.setting_value;
 
 SELECT setval(pg_get_serial_sequence('public.mst_author', 'author_id'), COALESCE((SELECT MAX(author_id) FROM public.mst_author), 1));
 SELECT setval(pg_get_serial_sequence('public.mst_publisher', 'publisher_id'), COALESCE((SELECT MAX(publisher_id) FROM public.mst_publisher), 1));
@@ -2664,3 +2664,6 @@ SELECT setval(pg_get_serial_sequence('public.item', 'item_id'), COALESCE((SELECT
 SELECT setval(pg_get_serial_sequence('public.content', 'content_id'), COALESCE((SELECT MAX(content_id) FROM public.content), 1));
 
 COMMIT;
+
+-- Reload PostgREST schema cache so API immediately sees all tables & data
+NOTIFY pgrst, 'reload schema';

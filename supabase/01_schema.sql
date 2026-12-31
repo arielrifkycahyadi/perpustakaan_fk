@@ -373,11 +373,48 @@ DROP POLICY IF EXISTS "loan_staff_only" ON public.loan;
 CREATE POLICY "loan_staff_only" ON public.loan
     FOR ALL USING (public.is_staff()) WITH CHECK (public.is_staff());
 
+-- 9. Explicit Schema, Table & Sequence Grants for PostgREST / Supabase API
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+
+GRANT SELECT ON public.biblio TO anon, authenticated;
+GRANT SELECT ON public.item TO anon, authenticated;
+GRANT SELECT ON public.mst_author TO anon, authenticated;
+GRANT SELECT ON public.mst_publisher TO anon, authenticated;
+GRANT SELECT ON public.mst_place TO anon, authenticated;
+GRANT SELECT ON public.mst_topic TO anon, authenticated;
+GRANT SELECT ON public.mst_coll_type TO anon, authenticated;
+GRANT SELECT ON public.mst_location TO anon, authenticated;
+GRANT SELECT ON public.biblio_author TO anon, authenticated;
+GRANT SELECT ON public.biblio_topic TO anon, authenticated;
+GRANT SELECT ON public.content TO anon, authenticated;
+GRANT SELECT ON public.setting TO anon, authenticated;
+
+GRANT SELECT, UPDATE ON public.profiles TO authenticated;
+GRANT INSERT, UPDATE, DELETE ON public.biblio TO authenticated;
+GRANT INSERT, UPDATE, DELETE ON public.item TO authenticated;
+GRANT INSERT, UPDATE, DELETE ON public.mst_author TO authenticated;
+GRANT INSERT, UPDATE, DELETE ON public.mst_publisher TO authenticated;
+GRANT INSERT, UPDATE, DELETE ON public.mst_place TO authenticated;
+GRANT INSERT, UPDATE, DELETE ON public.mst_topic TO authenticated;
+GRANT INSERT, UPDATE, DELETE ON public.mst_coll_type TO authenticated;
+GRANT INSERT, UPDATE, DELETE ON public.mst_location TO authenticated;
+GRANT INSERT, UPDATE, DELETE ON public.biblio_author TO authenticated;
+GRANT INSERT, UPDATE, DELETE ON public.biblio_topic TO authenticated;
+GRANT INSERT, UPDATE, DELETE ON public.content TO authenticated;
+GRANT INSERT, UPDATE, DELETE ON public.setting TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.member TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.loan TO authenticated;
+
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO authenticated;
+
+-- Reload PostgREST schema cache immediately
+NOTIFY pgrst, 'reload schema';
+
 -- ============================================================================
 -- AFTER CREATING YOUR ADMIN USER in Supabase Auth -> Users -> Add User:
 -- Run this SQL (replace the email with your admin email):
 --
 --   UPDATE public.profiles
 --   SET role = 'admin', username = 'admin', realname = 'Administrator Perpustakaan FK'
---   WHERE email = 'admin@fkuntad.ac.id';
+--   WHERE email = 'admin@fkunismuhpalu.ac.id';
 -- ============================================================================

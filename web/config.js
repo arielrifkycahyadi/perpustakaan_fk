@@ -1,5 +1,5 @@
 /**
- * Supabase Client Configuration for Perpustakaan Fakultas Kedokteran Untad.
+ * Supabase Client Configuration for Perpustakaan Fakultas Kedokteran Universitas Muhammadiyah Palu.
  *
  * NOTE: Only the public URL and publishable (anon) key are placed here.
  * Sensitive tables (member, loan, profiles) and all write operations are
@@ -10,7 +10,7 @@ window.APP_CONFIG = {
   SUPABASE_URL: 'https://cpmsluigfgaxglauulqc.supabase.co',
   SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_bwMbpcQiwe1Vpc0KUHUgTw_4ufXzH2y',
   LIBRARY_NAME: 'Perpustakaan Fakultas Kedokteran',
-  UNIVERSITY_NAME: 'Universitas Tadulako',
+  UNIVERSITY_NAME: 'Universitas Muhammadiyah Palu',
   PAGE_SIZE: 12,
 };
 
@@ -27,7 +27,7 @@ window.createSupabaseClient = function () {
         autoRefreshToken: true,
         detectSessionInUrl: true,
         storage: window.localStorage,
-        storageKey: 'ppfk_untad_auth_session',
+        storageKey: 'ppfk_unismuhpalu_auth_session',
       },
     }
   );

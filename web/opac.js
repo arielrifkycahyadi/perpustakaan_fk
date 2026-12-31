@@ -101,7 +101,7 @@
         'warning',
         'Database Supabase belum diinisialisasi atau gagal merespons (' +
           (err.message || 'Unknown error') +
-          '). Jalankan file supabase/01_schema.sql dan supabase/02_seed_data.sql di Supabase SQL Editor.'
+          '). Jalankan file supabase/ALL_IN_ONE_SETUP.sql (atau 01_schema.sql lalu 02_seed_data.sql) di Supabase SQL Editor.'
       );
     }
   }
