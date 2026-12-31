@@ -128,7 +128,7 @@ CREATE TABLE IF NOT EXISTS public.biblio (
     isbn_issn TEXT,
     publisher_id INTEGER REFERENCES public.mst_publisher(publisher_id) ON DELETE SET NULL,
     publish_year TEXT,
-    collation TEXT,
+    physical_description TEXT,
     series_title TEXT,
     call_number TEXT,
     language_id TEXT DEFAULT 'id',

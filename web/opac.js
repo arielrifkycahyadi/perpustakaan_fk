@@ -259,7 +259,7 @@
           <strong>Penerbit:</strong> ${window.escapeHtml((b.publisher && b.publisher.publisher_name) || '-')}<br />
           <strong>Tempat Terbit:</strong> ${window.escapeHtml((b.place && b.place.place_name) || '-')}<br />
           <strong>Tahun Terbit:</strong> ${window.escapeHtml(b.publish_year || '-')}<br />
-          <strong>Edisi / Kolasi:</strong> ${window.escapeHtml([b.edition, b.collation].filter(Boolean).join(' / ') || '-')}<br />
+          <strong>Edisi / Kolasi:</strong> ${window.escapeHtml([b.edition, b.physical_description].filter(Boolean).join(' / ') || '-')}<br />
           <strong>ISBN / ISSN:</strong> ${window.escapeHtml(b.isbn_issn || '-')}<br />
           <strong>No. Panggil / Klasifikasi:</strong> ${window.escapeHtml([b.call_number, b.classification].filter(Boolean).join(' · ') || '-')}<br />
           <strong>Subjek:</strong> ${window.escapeHtml(b.topics_text || '-')}
